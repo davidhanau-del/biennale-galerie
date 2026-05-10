@@ -1,0 +1,436 @@
+<!-- ═══════════════════════════════════════════════════════════
+     GALERIE — BIENNALE DE VENISE 2026
+     ───────────────────────────────────────────────────────────
+     INTÉGRATION : coller ce bloc entier dans l'onglet "Texte"
+     de l'éditeur WordPress.
+
+     PERSONNALISATION :
+     → Remplacez chaque src="https://picsum.photos/..."
+       par l'URL de votre image dans la médiathèque WordPress.
+     → Adaptez les textes caption:"..." à vos légendes réelles.
+     → Les catégories disponibles : pavillons | arsenal | giardini
+     ═══════════════════════════════════════════════════════════ -->
+
+<div id="bvg-wrap">
+
+  <nav class="bvg-filters" aria-label="Filtrer par lieu">
+    <button class="bvg-btn active" data-cat="all">Tout</button>
+    <button class="bvg-btn" data-cat="arsenal">Arsenal</button>
+    <button class="bvg-btn" data-cat="giardini">Giardini</button>
+    <button class="bvg-btn" data-cat="pavillons">Pavillons</button>
+  </nav>
+
+  <div class="bvg-grid" id="bvg-grid"></div>
+
+  <div class="bvg-lb" id="bvg-lb" role="dialog" aria-modal="true" aria-label="Visionneuse">
+    <button class="bvg-lb-close" id="bvg-lb-close" aria-label="Fermer">&#10005;</button>
+    <button class="bvg-lb-nav bvg-lb-prev" id="bvg-lb-prev" aria-label="Image précédente">&#8592;</button>
+    <button class="bvg-lb-nav bvg-lb-next" id="bvg-lb-next" aria-label="Image suivante">&#8594;</button>
+    <figure class="bvg-lb-figure">
+      <img id="bvg-lb-img" src="" alt="">
+      <figcaption id="bvg-lb-caption"></figcaption>
+    </figure>
+  </div>
+
+</div>
+
+<style>
+/* ── Conteneur ─────────────────────────────────── */
+#bvg-wrap {
+  font-family: PPTelegraf, sans-serif;
+  font-variation-settings: "wght" 400, "ital" 0;
+  letter-spacing: -0.03em;
+  max-width: 1100px;
+  margin: 2rem auto;
+  box-sizing: border-box;
+  color: #000;
+}
+
+/* ── Filtres ────────────────────────────────────── */
+.bvg-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.bvg-btn {
+  align-items: center;
+  background: #fff;
+  border: 0.0625rem solid #000;
+  border-radius: 30px;
+  color: #000;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: PPTelegraf, sans-serif;
+  font-size: 0.85rem;
+  font-variation-settings: "wght" 400, "ital" 0;
+  height: 1.875rem;
+  justify-content: center;
+  letter-spacing: -0.03em;
+  padding: 0 0.875rem;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.bvg-btn:hover,
+.bvg-btn.active {
+  background: #000;
+  color: #fff;
+}
+
+/* ── Grille masonry ─────────────────────────────── */
+.bvg-grid {
+  columns: 3 260px;
+  column-gap: 8px;
+}
+
+.bvg-item {
+  break-inside: avoid;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  animation: bvgFadeIn 0.45s ease both;
+}
+
+@keyframes bvgFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.bvg-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.bvg-item:hover img {
+  transform: scale(1.04);
+}
+
+.bvg-item-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.875rem 0.75rem;
+  pointer-events: none;
+}
+
+.bvg-item:hover .bvg-item-overlay {
+  opacity: 1;
+}
+
+.bvg-item-overlay span {
+  color: #fff;
+  font-family: PPTelegraf, sans-serif;
+  font-size: 0.78rem;
+  font-variation-settings: "wght" 400, "ital" 0;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* ── Lightbox ───────────────────────────────────── */
+.bvg-lb {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  align-items: center;
+  justify-content: center;
+}
+
+.bvg-lb.active {
+  display: flex;
+  animation: bvgLbIn 0.2s ease;
+}
+
+@keyframes bvgLbIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.bvg-lb-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 90vw;
+  max-height: 90vh;
+  padding: 0 4rem;
+  box-sizing: border-box;
+}
+
+.bvg-lb-figure img {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transition: opacity 0.18s ease;
+}
+
+.bvg-lb-figure figcaption {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: PPTelegraf, sans-serif;
+  font-size: 0.78rem;
+  font-variation-settings: "wght" 400, "ital" 0;
+  letter-spacing: -0.02em;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.bvg-lb-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  background: none;
+  border: 0.0625rem solid rgba(255,255,255,0.3);
+  border-radius: 30px;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  z-index: 100000;
+  line-height: 1;
+  padding: 0.35rem 0.75rem;
+  font-family: PPTelegraf, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.bvg-lb-close:hover {
+  border-color: #fff;
+}
+
+.bvg-lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0.0625rem solid rgba(255, 255, 255, 0.3);
+  border-radius: 30px;
+  color: #fff;
+  font-size: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s;
+  z-index: 100000;
+}
+
+.bvg-lb-nav:hover { border-color: #fff; }
+.bvg-lb-prev { left: 1.25rem; }
+.bvg-lb-next { right: 1.25rem; }
+
+@media (max-width: 600px) {
+  .bvg-lb-figure { padding: 0 0.5rem; }
+  .bvg-lb-nav { display: none; }
+}
+</style>
+
+<script>
+(function () {
+
+  var IMAGES = [
+
+    /* ARSENAL */
+    { src: 'https://cult.news/app/uploads/2026/05/DE3F7F9B-A32D-420A-8493-867010C7C677_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/DC37DAA9-E72D-4BFE-8895-0FA609C8987E_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/A5C4A26A-B788-41C6-8EAB-1082045113E0_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/17568004-3AE7-4D44-AF43-6B428C28E815_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/939C15DD-1564-44AB-B084-2EC376030BDC_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/803FCF3C-7689-4C0C-A271-8743A130CBD6_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/8B2906DE-A1BF-42DA-8DEC-0F3148E8B38B_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/5C01A998-D9B1-4252-A637-3DFB116C36B7_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+    { src: 'https://cult.news/app/uploads/2026/05/7C5AEF27-D0FA-4DC6-AB73-4918141945EB_4_5005_c.jpeg', caption: '', cat: 'arsenal' },
+
+    /* GIARDINI */
+    { src: 'https://cult.news/app/uploads/2026/05/FB712F4F-A3A4-4E8F-AEA5-90B13CDC2ADC_4_5005_c.jpeg', caption: '', cat: 'giardini' },
+    { src: 'https://cult.news/app/uploads/2026/05/FA4DFEB1-A86F-425B-AA73-5DA75837510A_4_5005_c.jpeg', caption: '', cat: 'giardini' },
+    { src: 'https://cult.news/app/uploads/2026/05/EEDDB17B-8A64-4C99-94F3-7804A5423E78_4_5005_c.jpeg', caption: '', cat: 'giardini' },
+    { src: 'https://cult.news/app/uploads/2026/05/A59F65C6-1984-4C46-B87C-4F3927078755_4_5005_c.jpeg', caption: '', cat: 'giardini' },
+    { src: 'https://cult.news/app/uploads/2026/05/8D3A03A9-D4CC-4975-9F29-02D5185A8652_4_5005_c.jpeg', caption: '', cat: 'giardini' },
+
+    /* PAVILLONS */
+    { src: 'https://cult.news/app/uploads/2026/05/E54B844E-901F-49EB-9C30-9500B418868A_4_5005_c.jpeg', caption: 'Pavillon cubain',      cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/E0DED643-0CA2-4693-8141-38B1D1124915_4_5005_c.jpeg', caption: 'Pavillon argentin',    cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/D5D75EC7-01A5-40B6-9041-322A5DB1736B_4_5005_c.jpeg', caption: 'Pavillon belge',       cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/39781BEF-4430-4917-893E-9706C12C332E_4_5005_c.jpeg', caption: 'Pavillon chinois',     cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/9118B133-1D7C-477E-8D29-40D53B2A9F74_4_5005_c.jpeg', caption: 'Pavillon mexicain',    cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/95E38869-23D0-4303-B9BE-70A9EFACA667_4_5005_c.jpeg', caption: 'Pavillon autrichien',  cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/3AB3DEBE-91FD-4963-B34F-237E6575358C_4_5005_c.jpeg', caption: 'Pavillon autrichien',  cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/73D3D1D3-7E89-4A57-BC4B-00801E4876B0_4_5005_c.jpeg', caption: 'Pavillon roumain',     cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/2B458E27-1E8D-442A-8200-1AD91D51EEF1_4_5005_c.jpeg', caption: 'Pavillon ukrainien',   cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/1A238A48-9921-4AC1-A78B-7F117424C2D0_4_5005_c.jpeg', caption: 'Pavillon israélien',   cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/IMG_6905-scaled.jpeg',                               caption: 'Pavillon français',    cat: 'pavillons' },
+    { src: 'https://cult.news/app/uploads/2026/05/IMG_6895-scaled.jpeg',                               caption: 'Pavillon britannique', cat: 'pavillons' }
+
+  ];
+
+  /* ── État ───────────────────────────────────────────────────── */
+  var currentCat    = 'all';
+  var visibleImages = [];
+  var currentIndex  = 0;
+  var touchStartX   = 0;
+
+  /* ── Éléments DOM ───────────────────────────────────────────── */
+  var grid   = document.getElementById('bvg-grid');
+  var lb     = document.getElementById('bvg-lb');
+  var lbImg  = document.getElementById('bvg-lb-img');
+  var lbCap  = document.getElementById('bvg-lb-caption');
+
+  /* ── Utilitaire ─────────────────────────────────────────────── */
+  function escHtml(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ── Rendu de la grille ─────────────────────────────────────── */
+  function renderGrid() {
+    visibleImages = currentCat === 'all'
+      ? IMAGES.slice()
+      : IMAGES.filter(function (i) { return i.cat === currentCat; });
+
+    grid.innerHTML = '';
+
+    visibleImages.forEach(function (imgData, idx) {
+      var item    = document.createElement('div');
+      item.className = 'bvg-item';
+      item.style.animationDelay = (idx * 35) + 'ms';
+
+      var img = document.createElement('img');
+      img.src     = imgData.src;
+      img.alt     = imgData.caption;
+      img.loading = 'lazy';
+
+      var overlay = document.createElement('div');
+      overlay.className = 'bvg-item-overlay';
+      overlay.innerHTML = '<span>' + escHtml(imgData.caption) + '</span>';
+
+      item.appendChild(img);
+      item.appendChild(overlay);
+
+      item.addEventListener('click', (function (i) {
+        return function () { openLb(i); };
+      })(idx));
+
+      grid.appendChild(item);
+    });
+  }
+
+  /* ── Lightbox : ouverture / fermeture ───────────────────────── */
+  function openLb(idx) {
+    currentIndex = idx;
+    updateLbImage();
+    lb.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('bvg-lb-close').focus();
+  }
+
+  function closeLb() {
+    lb.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function updateLbImage() {
+    var d = visibleImages[currentIndex];
+    lbImg.style.opacity = '0';
+    setTimeout(function () {
+      lbImg.src = d.src;
+      lbImg.alt = d.caption;
+      lbImg.style.opacity = '1';
+    }, 150);
+    lbCap.textContent = (currentIndex + 1) + ' / ' + visibleImages.length + ' — ' + d.caption;
+  }
+
+  function prevImg() {
+    currentIndex = (currentIndex - 1 + visibleImages.length) % visibleImages.length;
+    updateLbImage();
+  }
+
+  function nextImg() {
+    currentIndex = (currentIndex + 1) % visibleImages.length;
+    updateLbImage();
+  }
+
+  /* ── Événements : filtres ───────────────────────────────────── */
+  document.querySelectorAll('.bvg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.bvg-btn').forEach(function (b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      renderGrid();
+    });
+  });
+
+  /* ── Événements : lightbox ──────────────────────────────────── */
+  document.getElementById('bvg-lb-close').addEventListener('click', closeLb);
+
+  document.getElementById('bvg-lb-prev').addEventListener('click', function (e) {
+    e.stopPropagation();
+    prevImg();
+  });
+
+  document.getElementById('bvg-lb-next').addEventListener('click', function (e) {
+    e.stopPropagation();
+    nextImg();
+  });
+
+  lb.addEventListener('click', function (e) {
+    if (e.target === lb) closeLb();
+  });
+
+  /* ── Clavier ────────────────────────────────────────────────── */
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('active')) return;
+    if (e.key === 'Escape')      closeLb();
+    if (e.key === 'ArrowLeft')   prevImg();
+    if (e.key === 'ArrowRight')  nextImg();
+  });
+
+  /* ── Swipe mobile ───────────────────────────────────────────── */
+  lb.addEventListener('touchstart', function (e) {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  lb.addEventListener('touchend', function (e) {
+    var delta = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 50) {
+      delta < 0 ? nextImg() : prevImg();
+    }
+  });
+
+  /* ── Init ───────────────────────────────────────────────────── */
+  renderGrid();
+
+  /* ── Auto-resize pour iframe ────────────────────────────────── */
+  function sendHeight() {
+    window.parent.postMessage({ bvgHeight: document.body.scrollHeight }, '*');
+  }
+  sendHeight();
+  window.addEventListener('resize', sendHeight);
+  document.querySelectorAll('img').forEach(function (img) {
+    img.addEventListener('load', sendHeight);
+  });
+
+})();
+</script>
+
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; }
+</style>
